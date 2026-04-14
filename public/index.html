@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raja Tarazi</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e4e4e7;
+      --text: #18181b;
+      --muted: #71717a;
+      --accent: #6d5af0;
+      --accent-hover: #5b47d9;
+      --card-hover-bg: #f4f3ff;
+      --success-text: #166534;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+    }
+
+    html.dark {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --border: #2a2a2a;
+      --text: #e8e8e8;
+      --muted: #888;
+      --accent: #7c6af5;
+      --accent-hover: #9b8fff;
+      --card-hover-bg: #1f1e2e;
+      --success-text: #6ee7b7;
+      --success-bg: #0d2b22;
+      --success-border: #1a4a38;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    main {
+      width: 100%;
+      max-width: 600px;
+      padding: 80px 24px 120px;
+    }
+
+    /* ── Theme toggle ── */
+    .toggle-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 48px;
+    }
+
+    #theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, color 0.15s, background 0.2s;
+    }
+
+    #theme-toggle:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .toggle-icon { font-size: 14px; line-height: 1; }
+
+    /* ── Hero ── */
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent) 0%, #c084fc 100%);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-text h1 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .hero-text p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 2px;
+    }
+
+    /* ── Bio ── */
+    .bio {
+      color: var(--muted);
+      margin-bottom: 48px;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    /* ── Section ── */
+    section { margin-bottom: 48px; }
+
+    h2 {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* ── Projects ── */
+    .projects { display: flex; flex-direction: column; gap: 12px; }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .project-card.open {
+      border-color: var(--accent);
+    }
+
+    .project-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .project-header:hover .project-name { color: var(--accent); }
+
+    .project-info { display: flex; flex-direction: column; gap: 2px; }
+
+    .project-name {
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+
+    .project-desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .chevron {
+      color: var(--muted);
+      font-size: 13px;
+      transition: transform 0.25s, color 0.15s;
+      flex-shrink: 0;
+      margin-left: 12px;
+    }
+
+    .project-card.open .chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    .project-detail {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease;
+    }
+
+    .project-card.open .project-detail {
+      grid-template-rows: 1fr;
+    }
+
+    .project-detail-inner {
+      overflow: hidden;
+    }
+
+    .project-detail-body {
+      padding: 0 18px 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.7;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    /* ── Contact form ── */
+    form { display: flex; flex-direction: column; gap: 12px; }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+
+    input, textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, background 0.2s, color 0.2s;
+      resize: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea { min-height: 110px; }
+
+    button[type="submit"] {
+      align-self: flex-start;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button[type="submit"]:hover { background: var(--accent-hover); }
+    button[type="submit"]:active { transform: scale(0.97); }
+
+    .form-success {
+      display: none;
+      font-size: 14px;
+      color: var(--success-text);
+      padding: 10px 14px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* ── Footer ── */
+    footer {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-bottom: 40px;
+    }
+
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <main>
+
+    <!-- Theme toggle -->
+    <div class="toggle-wrap">
+      <button id="theme-toggle" aria-label="Toggle theme">
+        <span class="toggle-icon" id="toggle-icon">☽</span>
+        <span id="toggle-label">Dark</span>
+      </button>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="avatar">
+        <!--
+          To use a photo, replace the initials span with:
+          <img src="avatar.jpg" alt="Your Name" />
+        -->
+        <span>RT</span>
+      </div>
+      <div class="hero-text">
+        <h1>Raja Tarazi</h1>
+        <p>Real Estate Strategic Consulting · Dubai, UAE</p>
+      </div>
+    </div>
+
+    <!-- Bio -->
+    <p class="bio">
+      I help shape the future of real estate through strategy, insight, and
+      impact. As a consultant at a leading global professional services firm,
+      I work with investors, developers, and institutions to navigate complex
+      markets, unlock value, and turn ambitious ideas into actionable plans.
+      From market entry strategy to portfolio transformation, I bring clarity
+      to decisions that matter.
+    </p>
+
+    <!-- Projects -->
+    <section>
+      <h2>Projects</h2>
+      <div class="projects">
+
+        <!-- King Salman Park -->
+        <div class="project-card">
+          <div class="project-header">
+            <div class="project-info">
+              <span class="project-name">King Salman Park — Riyadh</span>
+              <span class="project-desc">Strategic &amp; financial development advisory for one of Riyadh's landmark megaprojects</span>
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="project-detail">
+            <div class="project-detail-inner">
+              <div class="project-detail-body">
+                Delivered strategic and financial development advisory for King Salman Park, one of
+                Riyadh's flagship giga-projects. The engagement spanned highest and best use
+                assessments, market and financial feasibility studies, and supply and demand
+                analyses to inform the park's large-scale masterplan and long-term development
+                strategy — translating complex market dynamics into clear, actionable
+                recommendations for the client.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Royal Commission for AlUla -->
+        <div class="project-card">
+          <div class="project-header">
+            <div class="project-info">
+              <span class="project-name">Royal Commission for AlUla</span>
+              <span class="project-desc">Broad market study and supply &amp; demand analysis across multiple asset classes in AlUla</span>
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="project-detail">
+            <div class="project-detail-inner">
+              <div class="project-detail-body">
+                Conducted a comprehensive market study for the Royal Commission for AlUla,
+                assessing supply and demand dynamics across a range of real estate asset classes.
+                The study provided data-driven insights to support strategic development planning
+                and investment decisions across AlUla's fast-emerging tourism, heritage, and
+                hospitality destination — one of Saudi Arabia's most ambitious cultural
+                transformation initiatives.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confidential Project -->
+        <div class="project-card">
+          <div class="project-header">
+            <div class="project-info">
+              <span class="project-name">Confidential Project — Riyadh</span>
+              <span class="project-desc">Real estate advisory for the regeneration of a mixed-use residential and commercial strip</span>
+            </div>
+            <span class="chevron">▼</span>
+          </div>
+          <div class="project-detail">
+            <div class="project-detail-inner">
+              <div class="project-detail-body">
+                Provided real estate advisory services for the strategic regeneration of an
+                arterial mixed-use residential and commercial strip in Riyadh. The engagement
+                focused on unlocking the corridor's development potential through in-depth market
+                analysis, land use optimisation, and strategic positioning recommendations.
+                Client and project details remain confidential.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section>
+      <h2>Get In Touch</h2>
+      <form id="contact-form" novalidate>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" type="text" placeholder="Jane Smith" required />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="jane@example.com" required />
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" placeholder="Hello! I'd love to chat about…" required></textarea>
+        </div>
+        <button type="submit">Send message</button>
+        <div class="form-success" id="form-success">
+          Thanks! I'll get back to you soon.
+        </div>
+      </form>
+    </section>
+
+    <footer>
+      <a href="https://www.linkedin.com/in/raja-tarazi-4b445b63/" target="_blank" rel="noopener">LinkedIn</a>
+    </footer>
+
+  </main>
+
+  <script>
+    // ── Theme toggle ──
+    const html  = document.documentElement;
+    const btn   = document.getElementById('theme-toggle');
+    const icon  = document.getElementById('toggle-icon');
+    const label = document.getElementById('toggle-label');
+
+    function setTheme(t) {
+      if (t === 'dark') {
+        html.classList.add('dark');
+        icon.textContent  = '☀︎';
+        label.textContent = 'Light';
+      } else {
+        html.classList.remove('dark');
+        icon.textContent  = '☽';
+        label.textContent = 'Dark';
+      }
+      localStorage.setItem('theme', t);
+    }
+
+    setTheme(localStorage.getItem('theme') || 'light');
+
+    btn.addEventListener('click', () => {
+      setTheme(html.classList.contains('dark') ? 'light' : 'dark');
+    });
+
+    // ── Project expand/collapse ──
+    document.querySelectorAll('.project-header').forEach(header => {
+      header.addEventListener('click', () => {
+        const card = header.closest('.project-card');
+        const isOpen = card.classList.contains('open');
+        document.querySelectorAll('.project-card').forEach(c => c.classList.remove('open'));
+        if (!isOpen) card.classList.add('open');
+      });
+    });
+
+    // ── Contact form ──
+    document.getElementById('contact-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name    = document.getElementById('name').value.trim();
+      const email   = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+
+      if (!name || !email || !message) return;
+
+      // Replace this block with your preferred form backend (Formspree, EmailJS, etc.)
+      console.log('Form submitted:', { name, email, message });
+
+      this.reset();
+      const success = document.getElementById('form-success');
+      success.style.display = 'block';
+      setTimeout(() => { success.style.display = 'none'; }, 4000);
+    });
+  </script>
+</body>
+</html>
